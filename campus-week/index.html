@@ -1,0 +1,800 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="학업, 체력, 행복의 균형을 지키며 일주일을 버티는 선택형 웹 게임">
+  <title>대학생으로 일주일 살아남기</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #283044;
+      --muted: #667085;
+      --paper: #fffdf7;
+      --paper-strong: #ffffff;
+      --line: #d8e7f4;
+      --navy: #344a75;
+      --navy-dark: #26385d;
+      --yellow: #ffd96a;
+      --yellow-soft: #fff3bd;
+      --study: #6478d3;
+      --energy: #42a779;
+      --happiness: #e78b4a;
+      --danger: #c33c54;
+      --danger-soft: #fff0f2;
+      --shadow: 0 18px 50px rgba(52, 74, 117, 0.14);
+      --radius-lg: 26px;
+      --radius-md: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-width: 280px;
+      background: #dcecf4;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 12% 12%, rgba(255, 217, 106, 0.65) 0 5rem, transparent 5.1rem),
+        radial-gradient(circle at 88% 84%, rgba(100, 120, 211, 0.2) 0 8rem, transparent 8.1rem),
+        #dcecf4;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    button:focus-visible {
+      outline: 4px solid rgba(52, 74, 117, 0.32);
+      outline-offset: 3px;
+    }
+
+    .page-shell {
+      width: min(100% - 28px, 760px);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 28px 0;
+      display: grid;
+      place-items: center;
+    }
+
+    .game-card {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      padding: clamp(24px, 6vw, 48px);
+      border: 2px solid rgba(52, 74, 117, 0.12);
+      border-radius: var(--radius-lg);
+      background:
+        repeating-linear-gradient(to bottom, transparent 0 31px, var(--line) 32px),
+        var(--paper);
+      box-shadow: var(--shadow);
+      animation: arrive 180ms ease-out;
+    }
+
+    .game-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 22px;
+      width: 2px;
+      background: rgba(227, 104, 123, 0.24);
+      pointer-events: none;
+    }
+
+    @keyframes arrive {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+      }
+    }
+
+    .eyebrow,
+    .day-chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      margin: 0 0 12px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      color: var(--navy-dark);
+      background: var(--yellow-soft);
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    h1, h2, p {
+      overflow-wrap: anywhere;
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--navy-dark);
+      font-size: clamp(2rem, 8vw, 3.65rem);
+      line-height: 1.08;
+      letter-spacing: -0.055em;
+    }
+
+    h2 {
+      margin: 0;
+      color: var(--navy-dark);
+      font-size: clamp(1.35rem, 5vw, 2rem);
+      line-height: 1.3;
+      letter-spacing: -0.03em;
+    }
+
+    .subtitle {
+      max-width: 34rem;
+      margin: 18px 0 0;
+      color: var(--muted);
+      font-size: 1.02rem;
+      line-height: 1.75;
+    }
+
+    .tape {
+      display: inline-block;
+      margin: 24px 0 8px;
+      padding: 8px 14px;
+      transform: rotate(-1.5deg);
+      color: #5c4510;
+      background: rgba(255, 217, 106, 0.75);
+      font-weight: 800;
+    }
+
+    .rules {
+      margin: 16px 0 0;
+      padding-left: 1.25rem;
+      color: var(--ink);
+      line-height: 1.7;
+    }
+
+    .rules li + li {
+      margin-top: 6px;
+    }
+
+    .primary-button,
+    .choice-button {
+      min-height: 48px;
+      border: 0;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: transform 130ms ease, box-shadow 130ms ease, background-color 130ms ease;
+    }
+
+    .primary-button {
+      width: 100%;
+      margin-top: 28px;
+      padding: 15px 22px;
+      color: #fff;
+      background: var(--navy);
+      box-shadow: 0 9px 0 var(--navy-dark);
+      font-weight: 900;
+    }
+
+    .primary-button:hover {
+      background: #3e5688;
+      transform: translateY(-1px);
+    }
+
+    .primary-button:active {
+      box-shadow: 0 4px 0 var(--navy-dark);
+      transform: translateY(5px);
+    }
+
+    .stats-panel {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin: 24px 0;
+    }
+
+    .stat-card {
+      min-width: 0;
+      padding: 14px;
+      border: 1px solid rgba(52, 74, 117, 0.12);
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.84);
+    }
+
+    .stat-card.is-low {
+      border-color: rgba(195, 60, 84, 0.38);
+      background: var(--danger-soft);
+    }
+
+    .stat-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+
+    .stat-value {
+      font-size: 1.1rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-track {
+      height: 8px;
+      margin-top: 9px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: #e7eaf0;
+    }
+
+    .stat-fill {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+    }
+
+    .stat-fill.study { background: var(--study); }
+    .stat-fill.energy { background: var(--energy); }
+    .stat-fill.happiness { background: var(--happiness); }
+
+    .low-label {
+      margin: 7px 0 0;
+      color: var(--danger);
+      font-size: 0.75rem;
+      font-weight: 900;
+    }
+
+    .event-card {
+      padding: 22px;
+      border: 2px dashed rgba(52, 74, 117, 0.24);
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.72);
+    }
+
+    .event-label {
+      margin: 0 0 6px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .choices {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .choice-button {
+      min-height: 112px;
+      padding: 18px;
+      color: var(--ink);
+      background: var(--paper-strong);
+      border: 2px solid rgba(52, 74, 117, 0.16);
+      box-shadow: 0 6px 0 rgba(52, 74, 117, 0.13);
+      text-align: left;
+      font-weight: 800;
+    }
+
+    .choice-button:hover {
+      border-color: var(--navy);
+      transform: translateY(-2px);
+    }
+
+    .choice-letter {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--study);
+      font-size: 0.78rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+    }
+
+    .result-note {
+      margin: 20px 0;
+      padding: 18px;
+      border-left: 5px solid var(--yellow);
+      border-radius: 0 14px 14px 0;
+      background: rgba(255, 243, 189, 0.63);
+      line-height: 1.65;
+    }
+
+    .chosen-text {
+      margin: 8px 0 0;
+      font-weight: 900;
+    }
+
+    .change-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .change-row {
+      display: grid;
+      grid-template-columns: minmax(4.5rem, 1fr) auto auto auto;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.82);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .change-name {
+      font-weight: 900;
+    }
+
+    .change-arrow {
+      color: var(--muted);
+    }
+
+    .change-delta {
+      min-width: 3rem;
+      padding: 4px 7px;
+      border-radius: 8px;
+      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 900;
+    }
+
+    .change-delta.positive { color: #18724d; background: #e5f7ef; }
+    .change-delta.negative { color: var(--danger); background: var(--danger-soft); }
+    .change-delta.neutral { color: var(--muted); background: #edf0f4; }
+
+    .ending-icon {
+      display: grid;
+      width: 72px;
+      height: 72px;
+      margin-bottom: 20px;
+      place-items: center;
+      border-radius: 22px;
+      background: var(--yellow-soft);
+      font-size: 2.3rem;
+      transform: rotate(-3deg);
+    }
+
+    .ending-copy {
+      margin: 15px 0 0;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 520px) {
+      .page-shell {
+        width: min(100% - 20px, 760px);
+        padding: 10px 0;
+        align-items: start;
+      }
+
+      .game-card {
+        min-height: calc(100vh - 20px);
+        padding: 26px 20px 30px 34px;
+        border-radius: 20px;
+      }
+
+      .game-card::before {
+        left: 18px;
+      }
+
+      .stats-panel {
+        gap: 7px;
+      }
+
+      .stat-card {
+        padding: 11px 8px;
+      }
+
+      .stat-heading {
+        display: block;
+        text-align: center;
+      }
+
+      .stat-value {
+        display: block;
+        margin-top: 2px;
+      }
+
+      .choices {
+        grid-template-columns: 1fr;
+      }
+
+      .choice-button {
+        min-height: 82px;
+      }
+
+      .change-row {
+        grid-template-columns: minmax(4rem, 1fr) auto auto auto;
+        padding-inline: 11px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <main id="app" aria-live="off"></main>
+  </div>
+  <p id="announcer" class="sr-only" aria-live="polite"></p>
+
+  <script>
+    "use strict";
+
+    const INITIAL_STATS = Object.freeze({ study: 50, energy: 50, happiness: 50 });
+
+    const STAT_META = Object.freeze({
+      study: { label: "학업", className: "study" },
+      energy: { label: "체력", className: "energy" },
+      happiness: { label: "행복", className: "happiness" }
+    });
+
+    const DAYS = Object.freeze([
+      {
+        day: "월요일",
+        event: "1교시와 늦잠",
+        options: {
+          A: { text: "수업에 간다", effects: { study: 15, energy: -10, happiness: -5 }, reaction: "졸린 눈으로도 출석 도장은 챙겼다!" },
+          B: { text: "늦잠을 잔다", effects: { study: -10, energy: 15, happiness: 5 }, reaction: "이불과의 우정은 깊어졌지만 1교시는 멀어졌다." }
+        }
+      },
+      {
+        day: "화요일",
+        event: "팀플 초안과 친구 약속",
+        options: {
+          A: { text: "팀플 초안을 쓴다", effects: { study: 15, energy: -10, happiness: -5 }, reaction: "초안이 생기니 팀플의 윤곽이 보인다." },
+          B: { text: "친구를 만난다", effects: { study: -10, energy: -5, happiness: 15 }, reaction: "친구와 웃으며 기분을 충전했다." }
+        }
+      },
+      {
+        day: "수요일",
+        event: "동아리와 도서관",
+        options: {
+          A: { text: "동아리에 간다", effects: { study: -5, energy: -10, happiness: 20 }, reaction: "사람들과 어울리며 에너지를 쏟았다." },
+          B: { text: "도서관에 간다", effects: { study: 15, energy: -5, happiness: -10 }, reaction: "조용한 자리에서 공부 흐름을 탔다." }
+        }
+      },
+      {
+        day: "목요일",
+        event: "마감과 수면",
+        options: {
+          A: { text: "밤새 마무리한다", effects: { study: 20, energy: -25, happiness: -10 }, reaction: "마감은 지켰지만 몸이 강하게 항의한다." },
+          B: { text: "잠을 충분히 잔다", effects: { study: -10, energy: 20, happiness: 5 }, reaction: "푹 자고 나니 머리와 몸이 한결 가볍다." }
+        }
+      },
+      {
+        day: "금요일",
+        event: "나들이와 예습",
+        options: {
+          A: { text: "나들이를 간다", effects: { study: -10, energy: -5, happiness: 20 }, reaction: "바깥바람 덕분에 한 주의 피로가 풀렸다." },
+          B: { text: "다음 주 예습을 한다", effects: { study: 15, energy: -10, happiness: -5 }, reaction: "미리 준비해 다음 주의 부담을 덜었다." }
+        }
+      },
+      {
+        day: "토요일",
+        event: "운동과 몰아 공부",
+        options: {
+          A: { text: "가볍게 운동한다", effects: { study: 0, energy: 20, happiness: 10 }, reaction: "가볍게 움직이니 몸과 마음이 개운하다." },
+          B: { text: "몰아서 공부한다", effects: { study: 20, energy: -15, happiness: -5 }, reaction: "집중해서 공부했지만 체력은 바닥을 보인다." }
+        }
+      },
+      {
+        day: "일요일",
+        event: "주간 계획과 드라마",
+        options: {
+          A: { text: "다음 주를 계획한다", effects: { study: 10, energy: -5, happiness: 5 }, reaction: "한 주를 정리하니 다음 주가 선명해졌다." },
+          B: { text: "드라마를 본다", effects: { study: -5, energy: 5, happiness: 15 }, reaction: "좋아하는 이야기에 푹 빠져 여유를 즐겼다." }
+        }
+      }
+    ]);
+
+    const app = document.querySelector("#app");
+    const announcer = document.querySelector("#announcer");
+    let state = createInitialState();
+
+    function createInitialState() {
+      return {
+        screen: "start",
+        dayIndex: 0,
+        stats: { ...INITIAL_STATS },
+        locked: false,
+        lastResult: null,
+        endingType: null
+      };
+    }
+
+    function clampStat(value) {
+      return Math.min(100, Math.max(0, value));
+    }
+
+    function formatDelta(value) {
+      if (value > 0) return `+${value}`;
+      if (value === 0) return "±0";
+      return String(value);
+    }
+
+    function deltaClass(value) {
+      if (value > 0) return "positive";
+      if (value < 0) return "negative";
+      return "neutral";
+    }
+
+    function renderStats(stats) {
+      return `
+        <section class="stats-panel" aria-label="현재 능력치">
+          ${Object.entries(STAT_META).map(([key, meta]) => {
+            const value = stats[key];
+            const isLow = value <= 25;
+            return `
+              <div class="stat-card${isLow ? " is-low" : ""}">
+                <div class="stat-heading">
+                  <span>${meta.label}</span>
+                  <strong class="stat-value">${value}</strong>
+                </div>
+                <div class="stat-track" role="progressbar" aria-label="${meta.label}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${value}">
+                  <span class="stat-fill ${meta.className}" style="width: ${value}%"></span>
+                </div>
+                ${isLow ? `<p class="low-label">주의 필요</p>` : ""}
+              </div>
+            `;
+          }).join("")}
+        </section>
+      `;
+    }
+
+    function renderChanges(result) {
+      return `
+        <section class="change-list" aria-label="능력치 변화">
+          ${Object.entries(STAT_META).map(([key, meta]) => {
+            const delta = result.delta[key];
+            return `
+              <div class="change-row">
+                <span class="change-name">${meta.label}</span>
+                <span>${result.before[key]}</span>
+                <span class="change-delta ${deltaClass(delta)}">${formatDelta(delta)}</span>
+                <span><span class="change-arrow" aria-hidden="true">→</span> <strong>${result.after[key]}</strong></span>
+              </div>
+            `;
+          }).join("")}
+        </section>
+      `;
+    }
+
+    function renderStart() {
+      return `
+        <section class="game-card" aria-labelledby="screen-title">
+          <p class="eyebrow">7일 선택형 캠퍼스 게임</p>
+          <h1 id="screen-title" tabindex="-1">대학생으로<br>일주일 살아남기</h1>
+          <p class="subtitle">매일 두 가지 선택 사이에서 학업, 체력, 행복의 균형을 지켜 보세요. 무사히 일요일까지 갈 수 있을까요?</p>
+          <p class="tape">세 능력치 모두 50에서 시작!</p>
+          ${renderStats(INITIAL_STATS)}
+          <ul class="rules">
+            <li>능력치 하나라도 0이 되면 즉시 종료돼요.</li>
+            <li>7일 뒤 모두 40 이상이면 균형 달인이에요.</li>
+          </ul>
+          <button class="primary-button" type="button" data-action="start">일주일 시작하기</button>
+        </section>
+      `;
+    }
+
+    function renderChoice() {
+      const current = DAYS[state.dayIndex];
+      return `
+        <section class="game-card" aria-labelledby="screen-title">
+          <p class="day-chip">${state.dayIndex + 1}일차 / 7일 · ${current.day}</p>
+          <h1 id="screen-title" tabindex="-1">오늘의 선택</h1>
+          ${renderStats(state.stats)}
+          <div class="event-card">
+            <p class="event-label">오늘의 사건</p>
+            <h2>${current.event}</h2>
+          </div>
+          <div class="choices" aria-label="행동 선택">
+            ${Object.entries(current.options).map(([key, option]) => `
+              <button class="choice-button" type="button" data-option="${key}">
+                <span class="choice-letter">선택 ${key}</span>
+                ${option.text}
+              </button>
+            `).join("")}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderResult() {
+      const result = state.lastResult;
+      const isLastDay = state.dayIndex === DAYS.length - 1;
+      return `
+        <section class="game-card" aria-labelledby="screen-title">
+          <p class="day-chip">${result.day} 결과</p>
+          <h1 id="screen-title" tabindex="-1">오늘의 결과</h1>
+          <div class="result-note">
+            <p class="event-label">내가 고른 선택</p>
+            <p class="chosen-text">${result.choiceText}</p>
+            <p>${result.reaction}</p>
+          </div>
+          ${renderChanges(result)}
+          ${renderStats(state.stats)}
+          <button class="primary-button" type="button" data-action="next">${isLastDay ? "최종 결과 보기" : "다음 날"}</button>
+        </section>
+      `;
+    }
+
+    function getEndingType() {
+      return Object.values(state.stats).every((value) => value >= 40) ? "balanced" : "survived";
+    }
+
+    function getEndingContent(type) {
+      const endings = {
+        recharge: {
+          icon: "🔋",
+          label: "잠깐 멈춤",
+          title: "재충전 필요",
+          copy: "이번 주는 여기까지! 쉬어 가는 것도 대학생활을 오래 버티는 중요한 선택이에요."
+        },
+        balanced: {
+          icon: "⚖️",
+          label: "7일 생존 성공",
+          title: "균형 달인",
+          copy: "학업, 체력, 행복을 모두 놓치지 않았어요. 멋지게 균형 잡힌 한 주였습니다!"
+        },
+        survived: {
+          icon: "🎒",
+          label: "7일 생존 성공",
+          title: "아슬아슬 생존",
+          copy: "완벽하진 않아도 일요일까지 도착했어요. 다음 주에는 조금 더 여유를 챙겨 봐요!"
+        }
+      };
+      return endings[type];
+    }
+
+    function renderEnding() {
+      const content = getEndingContent(state.endingType);
+      const failureDetails = state.endingType === "recharge" && state.lastResult
+        ? `
+            <div class="result-note">
+              <p class="event-label">마지막 선택 · ${state.lastResult.day}</p>
+              <p class="chosen-text">${state.lastResult.choiceText}</p>
+              <p>${state.lastResult.reaction}</p>
+            </div>
+            ${renderChanges(state.lastResult)}
+          `
+        : "";
+
+      return `
+        <section class="game-card" aria-labelledby="screen-title">
+          <div class="ending-icon" aria-hidden="true">${content.icon}</div>
+          <p class="eyebrow">${content.label}</p>
+          <h1 id="screen-title" tabindex="-1">${content.title}</h1>
+          <p class="ending-copy">${content.copy}</p>
+          ${failureDetails}
+          ${renderStats(state.stats)}
+          <button class="primary-button" type="button" data-action="restart">다시 시작</button>
+        </section>
+      `;
+    }
+
+    function render() {
+      const screens = {
+        start: renderStart,
+        choice: renderChoice,
+        result: renderResult,
+        ending: renderEnding
+      };
+
+      app.innerHTML = screens[state.screen]();
+      const title = document.querySelector("#screen-title");
+      if (title) requestAnimationFrame(() => title.focus());
+
+      const announcements = {
+        start: "게임 시작 화면",
+        choice: `${DAYS[state.dayIndex].day} 선택 화면`,
+        result: `${DAYS[state.dayIndex].day} 선택 결과`,
+        ending: `${getEndingContent(state.endingType).title} 엔딩`
+      };
+      announcer.textContent = announcements[state.screen];
+    }
+
+    function startGame() {
+      state = createInitialState();
+      state.screen = "choice";
+      render();
+    }
+
+    function chooseOption(optionKey) {
+      if (state.screen !== "choice" || state.locked) return;
+
+      const current = DAYS[state.dayIndex];
+      const option = current.options[optionKey];
+      if (!option) return;
+
+      state.locked = true;
+      const before = { ...state.stats };
+      const after = {};
+
+      Object.keys(STAT_META).forEach((key) => {
+        after[key] = clampStat(before[key] + option.effects[key]);
+      });
+
+      state.stats = after;
+      state.lastResult = {
+        day: current.day,
+        choiceText: option.text,
+        reaction: option.reaction,
+        before,
+        delta: { ...option.effects },
+        after: { ...after }
+      };
+
+      if (Object.values(after).some((value) => value === 0)) {
+        state.endingType = "recharge";
+        state.screen = "ending";
+      } else {
+        state.screen = "result";
+      }
+
+      render();
+    }
+
+    function goNext() {
+      if (state.screen !== "result") return;
+
+      if (state.dayIndex === DAYS.length - 1) {
+        state.endingType = getEndingType();
+        state.screen = "ending";
+      } else {
+        state.dayIndex += 1;
+        state.locked = false;
+        state.lastResult = null;
+        state.screen = "choice";
+      }
+
+      render();
+    }
+
+    function restartGame() {
+      state = createInitialState();
+      render();
+    }
+
+    app.addEventListener("click", (event) => {
+      const button = event.target.closest("button");
+      if (!button) return;
+
+      if (button.dataset.option) {
+        chooseOption(button.dataset.option);
+        return;
+      }
+
+      const actions = {
+        start: startGame,
+        next: goNext,
+        restart: restartGame
+      };
+
+      const action = actions[button.dataset.action];
+      if (action) action();
+    });
+
+    render();
+  </script>
+</body>
+</html>
