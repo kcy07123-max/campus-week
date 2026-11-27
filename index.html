@@ -708,7 +708,7 @@
         start: "게임 시작 화면",
         choice: `${DAYS[state.dayIndex].day} 선택 화면`,
         result: `${DAYS[state.dayIndex].day} 선택 결과`,
-        ending: `${getEndingContent(state.endingType).title} 엔딩`
+        ending: state.endingType ? `${getEndingContent(state.endingType).title} 엔딩` : "게임 시작 화면"
       };
       announcer.textContent = announcements[state.screen];
     }
